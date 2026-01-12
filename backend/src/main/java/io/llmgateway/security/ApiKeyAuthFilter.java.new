@@ -1,0 +1,11 @@
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) {
+    // Skip filter for health check, metrics, dashboard, analytics, etc.
+    String path = request.getRequestURI();
+    return path.startsWith("/actuator/")
+        || path.equals("/health")
+        || path.equals("/")
+        || path.equals("/index.html")
+        || path.startsWith("/v1/analytics/");
+  }
+}

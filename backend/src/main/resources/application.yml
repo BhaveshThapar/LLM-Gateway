@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: llm-gateway
+  
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/llmgateway}
+    username: ${DATABASE_USER:admin}
+    password: ${DATABASE_PASSWORD:secret}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-stacktrace: on_param
+
+# LLM Gateway Configuration
+llm-gateway:
+  cache:
+    exact-match-ttl: 3600  # 1 hour in Redis
+    semantic-ttl: 86400     # 24 hours in PostgreSQL
+    similarity-threshold: 0.95
+    temperature-threshold: 0.3
+  
+  providers:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      endpoint: https://generativelanguage.googleapis.com/v1beta
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      endpoint: https://api.openai.com/v1
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      endpoint: https://api.anthropic.com/v1
+  
+  rate-limit:
+    requests-per-minute: 60
+    requests-per-day: 10000
+
+logging:
+  level:
+    io.llmgateway: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
